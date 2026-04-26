@@ -33,7 +33,15 @@ class GloVeEmbeddings:
         """Get the vector representations for a list of words.
         
         Note: In case a word is not in the vocabulary, return a zero vector."""
-        pass # TODO: use model.get_vector
+        vectors = []
+
+        for word in words:
+            if word in self.model:
+                vectors.append(self.model[word])
+            else:
+                vectors.append(np.zeros(self.model.vector_size))
+
+        return np.array(vectors)
     
     def get_phrase_embedding(self, phrase: str) -> np.ndarray:
         """
@@ -44,7 +52,20 @@ class GloVeEmbeddings:
         - Skip words not in the model's vocabulary
         - If all words are missing from the vocabulary, return zeros
         """
-        pass # TODO: YOUR CODE HERE
+        if not phrase:
+            return np.zeros(self.model.vector_size)
+
+        tokens = self.tokenizer.tokenize(phrase)
+        vectors = []
+
+        for token in tokens:
+            if token in self.model:
+                vectors.append(self.model[token])
+
+        if not vectors:
+            return np.zeros(self.model.vector_size)
+
+        return np.mean(vectors, axis=0)
 
     def compute_phrase_vectors(self, phrases: list[str], max_tokens: int | None = 30) -> np.ndarray:
         """Truncate and compute vectors for a list of phrases.
@@ -53,7 +74,18 @@ class GloVeEmbeddings:
             phrases (list[str]): List of phrases to compute embeddings for.
             max_tokens (int): Maximum number of tokens to consider in each phrase. (If None, consider all tokens)
         """
-        pass # TODO: YOUR CODE HERE
+        vectors = []
+
+        for phrase in phrases:
+            tokens = self.tokenizer.tokenize(phrase.lower())
+
+            if max_tokens:
+                tokens = tokens[:max_tokens]
+
+            truncated_phrase = " ".join(tokens)
+            vectors.append(self.get_phrase_embedding(truncated_phrase))
+
+        return np.array(vectors)
 
 
 N_WORDS = 1000
